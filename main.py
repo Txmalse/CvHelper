@@ -3,6 +3,7 @@ import cv2
 import mediapipe as mp
 from mediapipe.tasks import python
 
+
 gesture_cooldown = 0
 gesture_name = None
 
@@ -23,6 +24,7 @@ def main():
         if result.gestures:
             gesture = result.gestures[0][0]
             gesture_name = gesture.category_name
+            print(gesture_name)
 
     # Налаштування розпізнавача з прискореними параметрами
     options = GestureRecognizerOptions(
@@ -39,8 +41,10 @@ def main():
     cap.set(cv2.CAP_PROP_FRAME_WIDTH,  1920)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
 
+
     with GestureRecognizer.create_from_options(options) as recognizer:
         timestamp = 0
+
         while cap.isOpened():
             success, frame = cap.read()
             if not success:
@@ -51,9 +55,29 @@ def main():
             recognizer.recognize_async(mp_image, timestamp)
             timestamp += 1
 
+
             # Дія по жесту
+
+            # Програвання \ пауза
             if gesture_name == 'Closed_Fist' and gesture_cooldown == 0:
                 pyautogui.press('space')
+                gesture_cooldown = 60
+                gesture_name = None
+
+            # Програвання \ пауза
+            if gesture_name == 'Victory' and gesture_cooldown == 0:
+                pyautogui.press('f')
+                gesture_cooldown = 60
+                gesture_name = None
+
+
+            if gesture_name == 'Thumb_Up' and gesture_cooldown == 0:
+                pyautogui.hotkey('shift','n')
+                gesture_cooldown = 60
+                gesture_name = None
+
+            if gesture_name == 'Thumb_Down' and gesture_cooldown == 0:
+                pyautogui.hotkey('shift','p')
                 gesture_cooldown = 60
                 gesture_name = None
 
